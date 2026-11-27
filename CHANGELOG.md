@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to Yearglow (repo: `year-in-review`) are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-11-27
+
+### Added
+- Year-in-review card maker in four steps: template → details (pre-filled with example values) → theme and size → download or share.
+- Templates: Fitness, Reading, Travel, Family, Career, Collector / Hobby, and Custom (up to 6 label/value pairs), each with its own fields, labels and original icons. Every card also has a name or title, a year (default 2026), an optional word of the year and an optional photo.
+- Output sizes: Story 1080×1920, Square 1080×1080 and Landscape 1200×627, drawn on a full-resolution canvas after the fonts are loaded.
+- 7 original themes: Bold Gradient, Minimal Mono, Retro Sunset, Neon Grid, Warm Paper, Festive Winter and Tidepool.
+- Animated count-up in the live preview (respects reduced motion), and auto-fit text that shrinks, then truncates with an ellipsis.
+- Optional photo from the device with zoom and position controls. It is kept in memory only.
+- PNG download, Web Share API file sharing with download fallback, and "Download all sizes" as a ZIP built in the browser.
+- "Made with Yearglow · lance6x5.github.io/year-in-review" card footer, on by default with a visible toggle.
+- Optional edit link that stores the card's text fields (never the photo) in the URL hash, with a clear warning that anyone with the link can see those stats.
+- "Set goals for 2027": goals in the same categories, with suggestions from your card and a progress tracker, stored in IndexedDB.
+- JSON export/import (merge or replace) of goals and the card draft, and "Reset all data" with confirmation.
+- Landing page with "Make your own", a share link for the site URL, an example gallery of fictional cards, and a privacy statement. SEO title, Open Graph and Twitter image.
+- Branding: Yearglow logo (a rising sun over glowing stat bars), favicon, PWA icons (192, 512, maskable, Apple touch) and a violet and amber palette for light and dark mode.
+- Installable, offline-capable PWA. The production Content Security Policy allows only the site itself and the visit counter.
+- In-app Feedback menu that opens pre-filled GitHub issue forms (bug report and feature request), plus CONTRIBUTING.md with the triage flow.
+- Anonymous visit counter in the footer via [Abacus](https://github.com/JasonLovesDoggo/abacus): one hit per session, never sends card content, names, stats or photos. It is skipped on localhost and when Do Not Track or Global Privacy Control is on, and the service worker never caches it.
+- Studio credit in the footer (Silverlight DevTech mark, copyright, license link, "More apps" link to https://lance6x5.github.io/), `LICENSE.md` (PolyForm Noncommercial 1.0.0), and README License and Trademarks sections.
+- THIRD-PARTY-NOTICES.md. Fonts are system fonts only; no font files are bundled and no font CDN is used.
+- Unit tests for text fitting, count-up, templates, layout bounds, a canvas smoke test over every template, theme and size, photo crop, ZIP, edit links, goals, backups, sharing, feedback URLs and the visit counter.
+
+[Unreleased]: https://github.com/lance6x5/year-in-review/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/lance6x5/year-in-review/releases/tag/v1.0.0
