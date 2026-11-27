@@ -294,6 +294,7 @@ main:focus {
 /* Landing */
 .hero-block {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   align-items: center;
   padding: 1rem 0 1.5rem;
@@ -310,9 +311,16 @@ main:focus {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 1.25rem;
-  padding-left: 1.2rem;
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
   color: var(--muted);
   font-weight: 600;
+}
+.steps-inline li::before {
+  counter-increment: step;
+  content: counter(step) '. ';
+  color: var(--accent);
 }
 .hero-art {
   display: flex;
@@ -391,7 +399,12 @@ main:focus {
 /* Maker */
 .maker {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
+}
+.hero-block > *,
+.maker > * {
+  min-width: 0;
 }
 .maker-preview {
   order: -1;
@@ -775,7 +788,7 @@ legend {
 
 @media (min-width: 900px) {
   .hero-block {
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   }
   .maker {
     grid-template-columns: minmax(0, 1fr) minmax(320px, 0.85fr);
