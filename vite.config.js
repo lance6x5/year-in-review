@@ -67,6 +67,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // The Open Graph image is only for link previews; no need to cache it offline.
+        globIgnores: ['**/og-image.png'],
         navigateFallback: 'index.html',
         // Never cache the anonymous visit counter (cross-origin, see src/lib/visits.js).
         runtimeCaching: [
