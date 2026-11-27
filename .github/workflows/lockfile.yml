@@ -14,7 +14,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npm audit --omit=optional || true
+      - run: npm audit fix || true
+      - run: npm audit || true
       - run: npm test
       - run: npm run build
       - uses: actions/upload-artifact@v4
