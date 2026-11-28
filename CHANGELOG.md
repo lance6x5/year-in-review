@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-27
+
+### Added
+- "Install app" button in the header. It appears only when the browser can install the app and it isn't installed yet (Chrome, Edge, Android), shows "Share > Add to Home Screen" steps on iPhone/iPad, and disappears once installed.
+
 ## [1.0.1] - 2026-11-27
 
 ### Changed
@@ -35,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - THIRD-PARTY-NOTICES.md. Fonts are system fonts only; no font files are bundled and no font CDN is used.
 - Unit tests for text fitting, count-up, templates, layout bounds, a canvas smoke test over every template, theme and size, photo crop, ZIP, edit links, goals, backups, sharing, feedback URLs and the visit counter.
 
-[Unreleased]: https://github.com/lance6x5/year-in-review/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/lance6x5/year-in-review/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/lance6x5/year-in-review/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/lance6x5/year-in-review/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lance6x5/year-in-review/releases/tag/v1.0.0
