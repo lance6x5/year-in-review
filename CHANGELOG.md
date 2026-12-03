@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-02
+
+### Security
+- Fixed [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) in minimatch (vulnerable >=7.0.0 <11.0.1), which reached the build through vite-plugin-pwa > workbox-build > glob. An npm `overrides` entry now pins glob's minimatch to ^11.0.1 (resolves to 11.0.10). Build-time tooling only; nothing in the shipped app changed.
+- Raised the dev tooling floor to vite ^7.3.8 and vite-plugin-pwa ^1.3.0, and regenerated `package-lock.json`.
+
 ## [1.1.0] - 2026-11-27
 
 ### Added
@@ -40,7 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - THIRD-PARTY-NOTICES.md. Fonts are system fonts only; no font files are bundled and no font CDN is used.
 - Unit tests for text fitting, count-up, templates, layout bounds, a canvas smoke test over every template, theme and size, photo crop, ZIP, edit links, goals, backups, sharing, feedback URLs and the visit counter.
 
-[Unreleased]: https://github.com/lance6x5/year-in-review/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/lance6x5/year-in-review/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/lance6x5/year-in-review/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/lance6x5/year-in-review/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/lance6x5/year-in-review/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lance6x5/year-in-review/releases/tag/v1.0.0
