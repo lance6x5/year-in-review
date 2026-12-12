@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-11
+
+### Changed
+- A new look: Yearglow is now a scrapbook. Cream pages sit on a kraft board, held down with washi tape in dusty rose, sage, mustard and sky; your card sits in a polaroid frame with photo corners; headings and captions are handwritten (Patrick Hand) and the interface text is set in Assistant. In dark mode it becomes an evening with the scrapbook: a deep brown board with the pages still cream.
+- The maker's four steps are now index tabs on the page, so you always see where you are and can jump to any step.
+- On phones the live preview is smaller, so the form is on screen straight away, and Back / Next stay pinned to the bottom of the page while you scroll.
+- The top menu fits on one row on phones (Make a card, 2027 goals, Your data; the Yearglow name takes you home).
+- The home page leads with the example gallery as polaroids you can start from, followed by the privacy note and the goals ticket. The separate template list is gone: every template is in the gallery and in step 1.
+- Goals sit on tabbed divider pages by category, with a "Done!" stamp when you reach a target. The goals page explains itself when it is empty.
+- Export buttons say what they are doing ("Drawing your card…") and errors say what to try next. Every button is at least 44 px tall, and icons are drawn as line icons instead of arrow characters.
+- The "Install app" button and its iPhone help follow the new colours.
+- New app icon and logo: a taped-down polaroid of a rising sun on kraft.
+
+### Added
+- Scrapbook card theme, now the default for new cards: a cream page on kraft with washi tape, photo corners, handwritten numbers, and your photo as a taped-down polaroid. Saved drafts and edit links keep the theme they had.
+- Copy image: on the last step, copy the finished card to the clipboard and paste it straight into a message or document (in browsers that support it).
+- Word of the year ideas: tap a suggested word to use it, or "More ideas" for another handful.
+- Undo after deleting a goal, and after "Restore example values" or "Clear all values".
+
 ## [1.1.2] - 2026-12-02
 
 ### Fixed
@@ -54,7 +73,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - THIRD-PARTY-NOTICES.md. Fonts are system fonts only; no font files are bundled and no font CDN is used.
 - Unit tests for text fitting, count-up, templates, layout bounds, a canvas smoke test over every template, theme and size, photo crop, ZIP, edit links, goals, backups, sharing, feedback URLs and the visit counter.
 
-[Unreleased]: https://github.com/lance6x5/year-in-review/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/lance6x5/year-in-review/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/lance6x5/year-in-review/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/lance6x5/year-in-review/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/lance6x5/year-in-review/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/lance6x5/year-in-review/compare/v1.0.1...v1.1.0

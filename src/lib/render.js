@@ -1,7 +1,7 @@
 // Draws a card onto a 2D canvas context at full resolution (no DOM screenshots).
 // Everything is drawn from card text fields + an optional local photo; nothing is sent anywhere.
 import { getFormat } from './formats.js';
-import { getTheme, fontFamily } from './themes.js';
+import { getTheme, fontFamily, fontWeight, drawTape } from './themes.js';
 import { cardStats, cardTitle, splitHero } from './templates.js';
 import { computeLayout } from './layout.js';
 import { fitLine, fitLines } from './fit.js';
@@ -15,7 +15,8 @@ const LINE = 1.12;
 
 function font(theme, role, weight) {
   const family = fontFamily(theme, role);
-  return (size) => `${weight} ${Math.max(1, Math.round(size))}px ${family}`;
+  const w = fontWeight(theme, role, weight);
+  return (size) => `${w} ${Math.max(1, Math.round(size))}px ${family}`;
 }
 
 function measurer(ctx, fontFn) {
@@ -183,7 +184,27 @@ function drawWord(ctx, theme, L, word) {
   });
 }
 
+/** Scrapbook photo: a polaroid print (wide bottom margin) held on by a strip of tape. */
+function drawPolaroid(ctx, rect, photo, crop) {
+  const pad = rect.w * 0.06;
+  const img = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - pad - rect.w * 0.2 };
+  ctx.save();
+  ctx.shadowColor = 'rgba(50,30,12,0.35)';
+  ctx.shadowBlur = rect.w * 0.05;
+  ctx.shadowOffsetY = rect.w * 0.015;
+  ctx.fillStyle = '#fffdf7';
+  ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+  ctx.restore();
+  const { sx, sy, sw, sh } = coverCrop(photo.width, photo.height, img.w, img.h, crop || DEFAULT_CROP);
+  ctx.drawImage(photo, sx, sy, sw, sh, img.x, img.y, img.w, img.h);
+  drawTape(ctx, rect.x + rect.w / 2, rect.y, rect.w * 0.42, rect.w * 0.09, 0.05, 'rgba(222,182,84,0.85)', 'rgba(243,214,140,0.5)');
+}
+
 function drawPhoto(ctx, theme, rect, photo, crop) {
+  if (theme.photo === 'polaroid') {
+    drawPolaroid(ctx, rect, photo, crop);
+    return;
+  }
   const { sx, sy, sw, sh } = coverCrop(photo.width, photo.height, rect.w, rect.h, crop || DEFAULT_CROP);
   const cx = rect.x + rect.w / 2;
   const cy = rect.y + rect.h / 2;

@@ -27,7 +27,21 @@ export const ICONS = {
   hourglass: 'M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9',
   calendar: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',
   quote: 'M5 18c0-5 2-8 5-9v3c-1.5.6-2 2-2 3h2v3zM14 18c0-5 2-8 5-9v3c-1.5.6-2 2-2 3h2v3z',
-  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  // interface icons (same 24px grid, same 2px stroke)
+  arrowRight: 'M5 12h14M13 6l6 6-6 6',
+  arrowLeft: 'M19 12H5M11 6l-6 6 6 6',
+  check: 'M5 12.5l4.5 4.5L19 7',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  share: 'M12 15V4M8 8l4-4 4 4M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+  shuffle: 'M3 7h3c5 0 7 10 12 10h3M18 14l3 3-3 3M3 17h3c2 0 3.5-1.6 4.8-3.5M13.2 9.5C14.5 7.6 16 7 18 7h3M18 4l3 3-3 3',
+  replay: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  plus: 'M12 5v14M5 12h14',
+  leaf: 'M5 19c0-8 5-14 15-15-1 10-7 15-15 15zM5 19l8-8'
 };
 
 export function iconPath(name) {

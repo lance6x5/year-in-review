@@ -4,7 +4,9 @@ import { encodeCard, decodeCard, editLink, sanitizeCard, SITE_URL } from '../src
 import { newCard } from '../src/lib/templates.js';
 import { normalizeGoal, progressPct, setProgress, niceTarget, suggestGoals, isDone } from '../src/lib/goals.js';
 import { buildBackup, parseBackup, mergeGoals } from '../src/lib/backup.js';
-import { canShareFiles, shareOrDownload } from '../src/lib/exporter.js';
+import { canShareFiles, shareOrDownload, canCopyImage, copyImage } from '../src/lib/exporter.js';
+import { DEFAULT_THEME } from '../src/lib/themes.js';
+import { WORDS, suggestWords } from '../src/lib/words.js';
 
 describe('zip', () => {
   it('computes CRC-32', () => {
@@ -60,7 +62,8 @@ describe('edit link', () => {
     expect(sanitizeCard({ template: 'nope' })).toBeNull();
     const s = sanitizeCard({ template: 'career', year: 99999, theme: 'x', format: 'y', name: 'n'.repeat(500), values: { win: 'w'.repeat(500), extra: 'drop me' } });
     expect(s.year).toBe(2026);
-    expect(s.theme).toBe('aurora');
+    expect(s.theme).toBe(DEFAULT_THEME);
+    expect(DEFAULT_THEME).toBe('scrapbook');
     expect(s.format).toBe('story');
     expect(s.name.length).toBe(40);
     expect(s.values.win.length).toBe(80);
@@ -124,6 +127,25 @@ describe('sharing', () => {
     expect(canShareFiles({ share() {}, canShare: () => { throw new Error('x'); } }, {})).toBe(false);
   });
 
+  it('detects and uses image copy to the clipboard', async () => {
+    class Item {
+      constructor(data) {
+        this.data = data;
+      }
+    }
+    expect(canCopyImage(null, Item)).toBe(false);
+    expect(canCopyImage({ clipboard: {} }, Item)).toBe(false);
+    expect(canCopyImage({ clipboard: { write() {} } }, null)).toBe(false);
+    const write = vi.fn(async () => {});
+    const nav = { clipboard: { write } };
+    expect(canCopyImage(nav, Item)).toBe(true);
+    await copyImage(Promise.resolve(blob), nav, Item);
+    const [[item]] = write.mock.calls[0];
+    expect(Object.keys(item.data)).toEqual(['image/png']);
+    expect(await item.data['image/png']).toBe(blob);
+    await expect(copyImage(blob, {}, Item)).rejects.toThrow('Download PNG');
+  });
+
   it('shares the PNG file when supported, and reports a cancel', async () => {
     const share = vi.fn(async () => {});
     const nav = { share, canShare: () => true };
@@ -133,5 +155,22 @@ describe('sharing', () => {
     expect(files[0].type).toBe('image/png');
     const cancel = { canShare: () => true, share: async () => { const e = new Error('cancel'); e.name = 'AbortError'; throw e; } };
     expect(await shareOrDownload(blob, 'card.png', cancel)).toBe('cancelled');
+  });
+});
+
+describe('word of the year ideas', () => {
+  it('gives distinct words from the list, stable per round', () => {
+    const a = suggestWords(0, 5);
+    expect(a).toHaveLength(5);
+    expect(new Set(a).size).toBe(5);
+    for (const w of a) expect(WORDS).toContain(w);
+    expect(suggestWords(0, 5)).toEqual(a);
+    expect(suggestWords(1, 5)).not.toEqual(a);
+  });
+
+  it('skips the word already chosen and caps the count', () => {
+    for (let r = 0; r < 20; r++) expect(suggestWords(r, 8, ' brave ')).not.toContain('Brave');
+    expect(suggestWords(0, 999)).toHaveLength(WORDS.length);
+    expect(suggestWords(0, -1)).toEqual([]);
   });
 });

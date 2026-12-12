@@ -2,6 +2,8 @@
 // example values so the preview looks good immediately. All sample data is fictional.
 // Field kinds: 'number' (big, animated count-up), 'text' (auto-fit), 'select' (options; not drawn).
 
+import { DEFAULT_THEME } from './themes.js';
+
 export const DEFAULT_YEAR = 2026;
 export const MAX_CUSTOM = 6;
 
@@ -131,7 +133,7 @@ export function newCard(templateId = 'fitness', overrides = {}) {
     wordOfYear: '',
     values: defaultValues(templateId),
     custom: DEFAULT_CUSTOM.map((p) => ({ ...p })),
-    theme: 'aurora',
+    theme: DEFAULT_THEME,
     format: 'story',
     madeWith: true,
     ...overrides

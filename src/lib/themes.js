@@ -1,11 +1,14 @@
 // Card themes. All art is original: canvas gradients, shapes and patterns only.
-// Fonts are system font stacks (no web-font CDN); see src/lib/fonts.js.
+// Fonts are system font stacks plus two faces bundled with the app (Patrick Hand, Assistant);
+// nothing is fetched from a font CDN. See src/lib/fonts.js.
 
 export const FONT_STACKS = {
   sans: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   serif: 'Georgia, Cambria, "Times New Roman", Times, serif',
   mono: 'ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
-  rounded: '"Arial Rounded MT Bold", "Trebuchet MS", system-ui, -apple-system, "Segoe UI", sans-serif'
+  rounded: '"Arial Rounded MT Bold", "Trebuchet MS", system-ui, -apple-system, "Segoe UI", sans-serif',
+  hand: '"Patrick Hand", "Segoe Print", "Bradley Hand", cursive',
+  ui: 'Assistant, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 };
 
 /** Deterministic PRNG (mulberry32) so patterns are identical in preview and export. */
@@ -28,7 +31,94 @@ function radial(ctx, x, y, r, color) {
   ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
+/** A strip of washi tape: a tilted band with torn (zigzag) ends, as polygon points. */
+export function tapePath(cx, cy, len, thick, angle) {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const half = len / 2;
+  const tooth = thick * 0.14;
+  const teeth = 4;
+  const pts = [[-half, -thick / 2], [half, -thick / 2]];
+  for (let i = 1; i < teeth; i++) pts.push([half - (i % 2 ? tooth : 0), -thick / 2 + (thick * i) / teeth]);
+  pts.push([half, thick / 2], [-half, thick / 2]);
+  for (let i = teeth - 1; i > 0; i--) pts.push([-half + (i % 2 ? tooth : 0), -thick / 2 + (thick * i) / teeth]);
+  return pts.map(([x, y]) => [cx + x * cos - y * sin, cy + x * sin + y * cos]);
+}
+
+function fillPoly(ctx, pts, color) {
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+/** Washi tape with a lighter centre band, so it reads as translucent paper tape. */
+export function drawTape(ctx, cx, cy, len, thick, angle, color, band) {
+  fillPoly(ctx, tapePath(cx, cy, len, thick, angle), color);
+  fillPoly(ctx, tapePath(cx, cy, len * 0.97, thick * 0.34, angle), band);
+}
+
 export const THEMES = [
+  {
+    id: 'scrapbook',
+    name: 'Scrapbook',
+    swatch: 'linear-gradient(135deg, #fbf4e4 0 60%, #d99c9a 60% 72%, #c9a274 72%)',
+    fonts: { display: 'hand', body: 'ui' },
+    // Patrick Hand has a single weight: draw it at 400 instead of a synthesised bold.
+    weights: { display: 400 },
+    photo: 'polaroid',
+    colors: {
+      text: '#2e2318',
+      muted: '#5f4a35',
+      accent: '#8f3543',
+      number: '#8f3543',
+      panel: '#f3e6cc',
+      panelStroke: 'rgba(110,80,45,0.35)',
+      footer: '#5f4a35',
+      footerBg: 'rgba(251,244,228,0.96)'
+    },
+    drawBackground(ctx, w, h) {
+      const min = Math.min(w, h);
+      // kraft board with fibres
+      ctx.fillStyle = '#c9a274';
+      ctx.fillRect(0, 0, w, h);
+      const rand = seeded(1231);
+      for (let i = 0; i < 1100; i++) {
+        ctx.fillStyle = rand() > 0.5 ? 'rgba(92,60,28,0.10)' : 'rgba(255,238,206,0.14)';
+        const s = rand() * 3 + 1;
+        ctx.fillRect(rand() * w, rand() * h, s * 2.2, s * 0.7);
+      }
+      // the cream page, lifted off the board by a soft shadow
+      const m = min * 0.035;
+      ctx.save();
+      ctx.shadowColor = 'rgba(60,38,16,0.35)';
+      ctx.shadowBlur = min * 0.025;
+      ctx.shadowOffsetY = min * 0.008;
+      ctx.fillStyle = '#fbf4e4';
+      ctx.fillRect(m, m, w - 2 * m, h - 2 * m);
+      ctx.restore();
+      for (let i = 0; i < 500; i++) {
+        ctx.fillStyle = 'rgba(150,110,60,0.05)';
+        const s = rand() * 3 + 1;
+        ctx.fillRect(m + rand() * (w - 2 * m), m + rand() * (h - 2 * m), s, s);
+      }
+      // photo corners on the two top corners of the page
+      const c = min * 0.04;
+      ctx.fillStyle = '#4a3828';
+      for (const [x, dir] of [[m, 1], [w - m, -1]]) {
+        ctx.beginPath();
+        ctx.moveTo(x, m);
+        ctx.lineTo(x + dir * c, m);
+        ctx.lineTo(x, m + c);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // washi tape: dusty rose across the top edge, sage over the bottom-right corner
+      drawTape(ctx, w / 2, m, min * 0.2, min * 0.032, -0.03, 'rgba(214,150,150,0.82)', 'rgba(240,196,190,0.55)');
+      drawTape(ctx, w - m, h - m, min * 0.12, min * 0.028, -0.7, 'rgba(160,184,142,0.85)', 'rgba(200,218,186,0.55)');
+    }
+  },
   {
     id: 'aurora',
     name: 'Bold Gradient',
@@ -316,7 +406,7 @@ export const THEMES = [
   }
 ];
 
-export const DEFAULT_THEME = 'aurora';
+export const DEFAULT_THEME = 'scrapbook';
 
 export function getTheme(id) {
   return THEMES.find((t) => t.id === id) || THEMES[0];
@@ -324,4 +414,9 @@ export function getTheme(id) {
 
 export function fontFamily(theme, role) {
   return FONT_STACKS[theme.fonts[role]] || FONT_STACKS.sans;
+}
+
+/** The weight to draw a role in: a theme may pin one (for single-weight faces). */
+export function fontWeight(theme, role, wanted) {
+  return theme.weights?.[role] ?? wanted;
 }

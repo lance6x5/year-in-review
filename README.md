@@ -2,7 +2,7 @@
 
 # Yearglow
 
-**Your year, in one bright card.**
+**Your year, kept like a scrapbook page.**
 
 ![Visits](https://abacus.jasoncameron.dev/get/lance6x5.github.io/year-in-review/shield)
 
@@ -20,18 +20,21 @@ There's no account and nothing is uploaded. It runs entirely in your browser (Re
 - **Four quick steps (under 2 minutes):** pick a template → fill in a short form (pre-filled with example values, so the preview looks good straight away) → pick a theme and size → download or share.
 - **Templates:** Fitness, Reading, Travel, Family, Career, Collector / Hobby, and Custom (up to 6 label/value pairs). Each has its own fields, labels and icons. Every card also has a name or title, a year (default 2026), an optional "Word of the year" and an optional photo.
 - **Output sizes:** Story (1080×1920), Square (1080×1080) and Landscape / LinkedIn (1200×627).
-- **7 original themes:** Bold Gradient, Minimal Mono, Retro Sunset, Neon Grid, Warm Paper, Festive Winter and Tidepool. All art is drawn with canvas gradients, shapes and patterns. There are no images and no imitations of any brand.
+- **8 original themes:** Scrapbook (the default: a cream page on kraft with washi tape, photo corners, handwritten numbers and your photo as a polaroid), Bold Gradient, Minimal Mono, Retro Sunset, Neon Grid, Warm Paper, Festive Winter and Tidepool. All art is drawn with canvas gradients, shapes and patterns. There are no images and no imitations of any brand.
 - **Big, bold numbers** with an animated count-up in the live preview (skipped if you prefer reduced motion). Exports always show the final values.
 - **Auto-fit text:** long book titles or place names shrink to fit, then get an ellipsis, so text never overflows.
 - **Optional photo** from your device, with zoom and position controls. It stays in memory only: it isn't uploaded, saved, put in backups or added to links.
 - **Real rendering:** the card is drawn on a full-resolution `<canvas>` (not a DOM screenshot), so it looks the same on every device. Fonts are loaded and awaited before drawing.
-- **Download PNG**, **Share** via the Web Share API with files (straight to Stories or messages on mobile; falls back to download), and **Download all sizes** as a ZIP. The ZIP is built in the browser and needs no extra library.
+- **Download PNG**, **Share** via the Web Share API with files (straight to Stories or messages on mobile; falls back to download), **Copy image** to the clipboard (where the browser supports it), and **Download all sizes** as a ZIP. The ZIP is built in the browser and needs no extra library.
+- **Word of the year ideas:** tap a suggested word to use it, or ask for more.
+- **Undo** after deleting a goal or after restoring or clearing the example values.
 - **"Made with Yearglow · lance6x5.github.io/year-in-review"** footer on the card. It's on by default, and a visible toggle turns it off.
 - **Edit link (optional):** stores the card's text fields (never the photo) in the URL hash (`#/edit/…`) so you can reopen and edit the card later. The hash never reaches a server, but **anyone with the link can see those stats**, and the app says so next to the button.
 - **Share Yearglow:** shares or copies the plain site URL, which contains none of your data.
 - **Set goals for 2027:** the same categories as goals, with suggestions taken from your card (+10%), and a progress tracker you can update all year. Goals are saved in IndexedDB on your device.
 - **Your data:** JSON export and import (merge or replace) of goals and the card draft, plus "Reset all data" with a confirmation step.
-- **Installable PWA** that works offline, with light and dark mode and a mobile-first layout that works at 375px. Semantic, labelled and keyboard-navigable controls with visible focus.
+- **A scrapbook to work in:** cream pages on a kraft board, washi tape, polaroid frames and handwritten captions; the maker steps are index tabs. Dark mode is an evening with the scrapbook (a deep brown board, cream pages).
+- **Installable PWA** that works offline, with light and dark mode and a mobile-first layout that works at 375px. Semantic, labelled and keyboard-navigable controls with visible focus and 44 px touch targets.
 
 ## Privacy & analytics
 
@@ -48,10 +51,10 @@ The only outside request is an anonymous visit counter, shown in the app footer:
 
 ## Fonts
 
-Yearglow uses **system font stacks** only (for example `system-ui`, Segoe UI, Roboto, Georgia, and the system monospace). It doesn't fetch fonts from a CDN or bundle any font files.
+Yearglow bundles two OFL-licensed font families, served from the site itself (no font CDN): **Patrick Hand** for headings, captions and the Scrapbook card's numbers, and **Assistant** for the interface and body text. The woff2 files live in `src/fonts/` and are precached for offline use.
+The other card themes use **system font stacks** (for example `system-ui`, Segoe UI, Roboto, Georgia, and the system monospace), so the exact typeface on those cards can vary slightly from device to device.
 Before drawing, the app asks the browser's font loading API (`document.fonts`) to load every face the card uses and waits for it.
-Because system fonts differ between operating systems, the exact typeface on a card can vary slightly from device to device.
-See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for licences and checksums.
 
 ## Feedback & issues
 
@@ -96,7 +99,8 @@ If you fork the repo under a different name, change `base` in `vite.config.js` (
 src/
   lib/          pure logic: templates, themes, formats, layout, fit (auto-fit text), countup,
                 render (canvas drawing), photo (crop), zip, cardlink (edit links), goals, backup,
-                db (IndexedDB/localStorage), exporter (PNG/share/ZIP), fonts, feedback, visits
+                db (IndexedDB/localStorage), exporter (PNG/share/copy/ZIP), fonts, words, feedback, visits
+  fonts/        bundled woff2 files (Patrick Hand, Assistant)
   components/   React views: Landing, Maker (4 steps), CardCanvas, PhotoPicker, Goals, DataPage,
                 Header, Footer, FeedbackMenu, VisitCounter, StudioCredit
   App.jsx       state + hash routing (#/, #/make, #/edit/<data>, #/goals, #/data)

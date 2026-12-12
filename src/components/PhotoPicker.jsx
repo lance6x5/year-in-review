@@ -28,7 +28,7 @@ export default function PhotoPicker({ photo, setPhoto, crop, setCrop }) {
   );
 
   return (
-    <fieldset>
+    <fieldset className="fieldset-rule">
       <legend>
         Photo <span className="muted">(optional)</span>
       </legend>
@@ -52,8 +52,8 @@ export default function PhotoPicker({ photo, setPhoto, crop, setCrop }) {
       {photo && (
         <div className="crop-controls">
           {slider('zoom', 'Zoom', 1, MAX_ZOOM, 0.05)}
-          {slider('x', 'Left ↔ right', -1, 1, 0.02)}
-          {slider('y', 'Up ↕ down', -1, 1, 0.02)}
+          {slider('x', 'Left or right', -1, 1, 0.02)}
+          {slider('y', 'Up or down', -1, 1, 0.02)}
           <button type="button" className="btn btn-sm btn-quiet" onClick={() => setCrop(DEFAULT_CROP)}>
             Reset crop
           </button>

@@ -58,6 +58,20 @@ export async function shareOrDownload(blob, filename, nav = typeof navigator !==
   return 'downloaded';
 }
 
+/** True if this browser can put a PNG on the clipboard (to paste into a message or document). */
+export function canCopyImage(nav = typeof navigator !== 'undefined' ? navigator : null, Item = typeof ClipboardItem !== 'undefined' ? ClipboardItem : null) {
+  return !!(nav && nav.clipboard && typeof nav.clipboard.write === 'function' && typeof Item === 'function');
+}
+
+/**
+ * Copy the PNG to the clipboard. `blobOrPromise` may be a promise, so the clipboard write
+ * starts straight from the tap (Safari requires that).
+ */
+export async function copyImage(blobOrPromise, nav = typeof navigator !== 'undefined' ? navigator : null, Item = typeof ClipboardItem !== 'undefined' ? ClipboardItem : null) {
+  if (!canCopyImage(nav, Item)) throw new Error('This browser can’t copy images. Use Download PNG instead.');
+  await nav.clipboard.write([new Item({ 'image/png': Promise.resolve(blobOrPromise) })]);
+}
+
 /** Render every format and bundle them into a ZIP Blob. */
 export async function renderAllZip(card, opts = {}) {
   const files = [];

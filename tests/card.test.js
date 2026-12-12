@@ -161,6 +161,19 @@ describe('drawCard', () => {
     expect(start.texts.some((x) => x.t === '13,870')).toBe(false);
   });
 
+  it('draws the scrapbook look: handwritten numbers and a polaroid photo', () => {
+    expect(newCard('reading').theme).toBe('scrapbook');
+    const ctx = fakeCtx();
+    const images = [];
+    ctx.drawImage = (...args) => images.push(args);
+    drawCard(ctx, newCard('reading', { format: 'square' }), { photo: { width: 800, height: 600 } });
+    const hero = ctx.texts.find((x) => x.t === '42');
+    expect(hero.font).toMatch(/^400 \d+px "Patrick Hand"/);
+    expect(images).toHaveLength(1);
+    const [, , , , , , , dw, dh] = images[0];
+    expect(dh).toBeLessThan(dw); // the print sits in a frame with a deep bottom margin
+  });
+
   it('builds file names without personal data', () => {
     const name = cardFileName(newCard('reading', { name: 'Jordan Q. Public' }), 'square');
     expect(name).toBe('yearglow-2026-reading-square.png');

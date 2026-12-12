@@ -4,6 +4,7 @@ import { sanitizeCard } from '../lib/cardlink.js';
 import { loadGoals, replaceGoals, resetAll } from '../lib/db.js';
 import { downloadBlob } from '../lib/exporter.js';
 import { newCard } from '../lib/templates.js';
+import Icon from './Icon.jsx';
 
 export default function DataPage({ card, setCard }) {
   const [status, setStatus] = useState('');
@@ -20,7 +21,7 @@ export default function DataPage({ card, setCard }) {
       downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `yearglow-backup-${stamp}.json`);
       setStatus(`Exported ${goals.length} goal${goals.length === 1 ? '' : 's'} and your card draft.`);
     } catch (e) {
-      setStatus(e?.message || 'Export failed.');
+      setStatus(e?.message || 'The backup could not be made. Try again.');
     }
   };
 
@@ -35,7 +36,7 @@ export default function DataPage({ card, setCard }) {
       if (draft) setCard(draft);
       setStatus(`Imported ${goals.length} goal${goals.length === 1 ? '' : 's'}${draft ? ' and a card draft' : ''}.`);
     } catch (err) {
-      setStatus(err?.message || 'Import failed.');
+      setStatus(err?.message ? `${err.message} Nothing was changed.` : 'That file could not be imported. Nothing was changed.');
     }
   };
 
@@ -58,56 +59,60 @@ export default function DataPage({ card, setCard }) {
         {status}
       </p>
 
-      <section className="panel" aria-labelledby="export-heading">
-        <h2 id="export-heading">Export</h2>
-        <p className="small">Download a JSON backup of your goals and card draft.</p>
-        <button type="button" className="btn btn-primary" onClick={onExport}>
-          Export JSON
-        </button>
-      </section>
-
-      <section className="panel" aria-labelledby="import-heading">
-        <h2 id="import-heading">Import</h2>
-        <fieldset className="radio-row">
-          <legend className="small">When importing goals</legend>
-          <label className="check">
-            <input type="radio" name="mode" value="merge" checked={mode === 'merge'} onChange={() => setMode('merge')} />
-            <span>Merge with my current goals</span>
-          </label>
-          <label className="check">
-            <input type="radio" name="mode" value="replace" checked={mode === 'replace'} onChange={() => setMode('replace')} />
-            <span>Replace my current goals</span>
-          </label>
-        </fieldset>
-        <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
-          Import JSON…
-        </button>
-        <input ref={fileRef} hidden type="file" accept="application/json,.json" aria-label="Backup file" onChange={onImport} />
-      </section>
-
-      <section className="panel panel-danger" aria-labelledby="reset-heading">
-        <h2 id="reset-heading">Reset all data</h2>
-        <p className="small">Deletes your goals and card draft from this browser. This can't be undone, so export a backup first.</p>
-        {!confirming ? (
-          <button ref={resetBtnRef} type="button" className="btn btn-danger" onClick={() => setConfirming(true)}>
-            Reset all data…
+      <div className="data-grid">
+        <section className="page" aria-labelledby="export-heading">
+          <span className="tape tape-sage" aria-hidden="true" />
+          <h2 id="export-heading">Export</h2>
+          <p className="small">Download a JSON backup of your goals and card draft.</p>
+          <button type="button" className="btn btn-primary" onClick={onExport}>
+            <Icon name="download" size={20} /> Export JSON
           </button>
-        ) : (
-          <div className="confirm" role="alertdialog" aria-labelledby="confirm-text">
-            <p id="confirm-text">
-              <strong>Delete all Yearglow data from this browser?</strong>
-            </p>
-            <div className="actions">
-              <button type="button" className="btn btn-danger" onClick={onReset} autoFocus>
-                Yes, delete everything
-              </button>
-              <button type="button" className="btn" onClick={() => setConfirming(false)}>
-                Cancel
-              </button>
+        </section>
+
+        <section className="page" aria-labelledby="import-heading">
+          <span className="tape tape-sky" aria-hidden="true" />
+          <h2 id="import-heading">Import</h2>
+          <fieldset className="radio-row">
+            <legend className="small">When importing goals</legend>
+            <label className="check">
+              <input type="radio" name="mode" value="merge" checked={mode === 'merge'} onChange={() => setMode('merge')} />
+              <span>Merge with my current goals</span>
+            </label>
+            <label className="check">
+              <input type="radio" name="mode" value="replace" checked={mode === 'replace'} onChange={() => setMode('replace')} />
+              <span>Replace my current goals</span>
+            </label>
+          </fieldset>
+          <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
+            <Icon name="share" size={20} /> Import JSON…
+          </button>
+          <input ref={fileRef} hidden type="file" accept="application/json,.json" aria-label="Backup file" onChange={onImport} />
+        </section>
+
+        <section className="page panel-danger" aria-labelledby="reset-heading">
+          <h2 id="reset-heading">Reset all data</h2>
+          <p className="small">Deletes your goals and card draft from this browser. This can't be undone, so export a backup first.</p>
+          {!confirming ? (
+            <button ref={resetBtnRef} type="button" className="btn btn-danger" onClick={() => setConfirming(true)}>
+              <Icon name="trash" size={20} /> Reset all data…
+            </button>
+          ) : (
+            <div className="confirm" role="alertdialog" aria-labelledby="confirm-text">
+              <p id="confirm-text">
+                <strong>Delete all Yearglow data from this browser?</strong>
+              </p>
+              <div className="actions">
+                <button type="button" className="btn btn-danger" onClick={onReset} autoFocus>
+                  Delete all data
+                </button>
+                <button type="button" className="btn" onClick={() => setConfirming(false)}>
+                  Cancel
+                </button>
+              </div>
             </div>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

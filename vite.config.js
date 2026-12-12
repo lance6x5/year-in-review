@@ -9,7 +9,7 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 // server relies on inline scripts for HMR, which this policy would block).
 // - img-src allows blob:/data: so a photo picked from the device can be drawn locally.
 // - connect-src allows only the Abacus counter for the anonymous visit count (src/lib/visits.js).
-// - font-src 'self': no font CDNs; the card uses system fonts.
+// - font-src 'self': no font CDNs; the two bundled faces (src/fonts) are served from the site itself.
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
@@ -53,8 +53,8 @@ export default defineConfig({
         name: 'Yearglow — Your year, in one bright card',
         short_name: 'Yearglow',
         description: 'Make a shareable year-in-review card for fitness, reading, travel, family, career and hobbies. Nothing is uploaded.',
-        theme_color: '#6d28d9',
-        background_color: '#fffaf3',
+        theme_color: '#cfae84',
+        background_color: '#cfae84',
         display: 'standalone',
         start_url: '/year-in-review/',
         scope: '/year-in-review/',
@@ -66,7 +66,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
         // The Open Graph image is only for link previews; no need to cache it offline.
         globIgnores: ['**/og-image.png'],
         navigateFallback: 'index.html',

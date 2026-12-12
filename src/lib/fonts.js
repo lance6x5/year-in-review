@@ -1,7 +1,8 @@
-// Font loading before drawing. The card uses system font stacks (nothing is fetched from a
-// font CDN). We still ask the browser's font loading API (document.fonts / FontFace) to load
-// every face the renderer uses and wait for it, so the first canvas draw uses the right fonts.
-import { THEMES, fontFamily } from './themes.js';
+// Font loading before drawing. The card uses system font stacks and two faces bundled with the
+// app (Patrick Hand, Assistant); nothing comes from a font CDN. We ask the browser's font
+// loading API (document.fonts / FontFace) to load every face the renderer uses and wait for
+// it, so the first canvas draw uses the right fonts.
+import { THEMES, fontFamily, fontWeight } from './themes.js';
 
 const WEIGHTS = [600, 700, 800, 900];
 let ready = null;
@@ -11,7 +12,7 @@ export function fontSpecs(themes = THEMES) {
   const specs = new Set();
   for (const t of themes) {
     for (const role of ['display', 'body']) {
-      for (const w of WEIGHTS) specs.add(`${w} 64px ${fontFamily(t, role)}`);
+      for (const w of WEIGHTS) specs.add(`${fontWeight(t, role, w)} 64px ${fontFamily(t, role)}`);
     }
   }
   return [...specs];

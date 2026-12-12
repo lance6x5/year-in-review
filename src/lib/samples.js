@@ -2,7 +2,7 @@
 import { newCard } from './templates.js';
 
 export const SAMPLES = [
-  newCard('reading', { name: 'Maya', theme: 'aurora', format: 'square', wordOfYear: 'Curious' }),
+  newCard('reading', { name: 'Maya', theme: 'scrapbook', format: 'square', wordOfYear: 'Curious' }),
   newCard('fitness', {
     name: 'Jordan',
     theme: 'neon',
@@ -13,6 +13,7 @@ export const SAMPLES = [
   newCard('family', { name: 'The Riveras', theme: 'winter', format: 'square', wordOfYear: 'Together' }),
   newCard('career', { name: 'Sam', theme: 'mono', format: 'square' }),
   newCard('hobby', { name: 'Lee', theme: 'retro', format: 'square' }),
+  newCard('career', { name: 'Kai', theme: 'aurora', format: 'square', wordOfYear: 'Bold' }),
   newCard('custom', {
     name: 'Noor',
     theme: 'tide',

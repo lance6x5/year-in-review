@@ -3,7 +3,8 @@ import { TEMPLATES, getTemplate, defaultValues, fieldLabel, MAX_CUSTOM, TEXT_LIM
 import { THEMES } from '../lib/themes.js';
 import { FORMATS, getFormat } from '../lib/formats.js';
 import { cardFileName } from '../lib/render.js';
-import { renderPng, renderAllZip, downloadBlob, shareOrDownload, canShareFiles } from '../lib/exporter.js';
+import { renderPng, renderAllZip, downloadBlob, shareOrDownload, canShareFiles, canCopyImage, copyImage } from '../lib/exporter.js';
+import { suggestWords } from '../lib/words.js';
 import { editLink } from '../lib/cardlink.js';
 import { navigate } from '../hooks.js';
 import CardCanvas from './CardCanvas.jsx';
@@ -12,6 +13,7 @@ import Icon from './Icon.jsx';
 import ShareSiteButton from './ShareSiteButton.jsx';
 
 const STEPS = ['Template', 'Details', 'Style', 'Download & share'];
+const SHORT = ['Template', 'Details', 'Style', 'Share'];
 const PREVIEW_SCALE = { story: 0.5, square: 0.6, landscape: 0.6 };
 
 function TemplateStep({ card, setCard }) {
@@ -23,7 +25,12 @@ function TemplateStep({ card, setCard }) {
       {TEMPLATES.map((t) => (
         <label key={t.id} className={`tile ${card.template === t.id ? 'is-selected' : ''}`}>
           <input type="radio" name="template" value={t.id} checked={card.template === t.id} onChange={() => choose(t.id)} />
-          <Icon name={t.icon} size={28} />
+          <span className="tile-check" aria-hidden="true">
+            <Icon name="check" size={16} />
+          </span>
+          <span className="tile-icon" aria-hidden="true">
+            <Icon name={t.icon} size={22} />
+          </span>
           <span className="tile-name">{t.name}</span>
           <span className="tile-hint">{t.blurb}</span>
         </label>
@@ -39,13 +46,28 @@ function DetailsStep({ card, setCard, photo, setPhoto, crop, setCrop }) {
     setCard((c) => ({ ...c, custom: c.custom.map((p, j) => (j === i ? { ...p, ...patch } : p)) }));
   const addPair = () => setCard((c) => ({ ...c, custom: [...c.custom, { label: '', value: '' }].slice(0, MAX_CUSTOM) }));
   const removePair = (i) => setCard((c) => ({ ...c, custom: c.custom.filter((_, j) => j !== i) }));
-  const restore = () => setCard((c) => ({ ...c, values: defaultValues(c.template) }));
-  const clearAll = () =>
+  const [undo, setUndo] = useState(null);
+  const [round, setRound] = useState(0);
+  const ideas = useMemo(() => suggestWords(round, 5), [round]);
+  // Keep what was there, so "Restore example values" and "Clear all values" can be undone.
+  const remember = (message) => setUndo({ message, values: card.values, custom: card.custom });
+  const restore = () => {
+    remember('Example values restored.');
+    setCard((c) => ({ ...c, values: defaultValues(c.template) }));
+  };
+  const clearAll = () => {
+    remember('All values cleared.');
     setCard((c) => {
       const values = {};
       for (const f of getTemplate(c.template).fields) values[f.key] = f.kind === 'select' ? c.values[f.key] || f.default : '';
       return { ...c, values, custom: c.custom.map(() => ({ label: '', value: '' })) };
     });
+  };
+  const undoLast = () => {
+    if (!undo) return;
+    setCard((c) => ({ ...c, values: undo.values, custom: undo.custom }));
+    setUndo(null);
+  };
 
   return (
     <div className="details">
@@ -78,9 +100,26 @@ function DetailsStep({ card, setCard, photo, setPhoto, crop, setCrop }) {
             <input type="text" value={card.wordOfYear} maxLength={TEXT_LIMITS.wordOfYear} autoComplete="off" onChange={(e) => setCard((c) => ({ ...c, wordOfYear: e.target.value }))} />
           </label>
         </div>
+        <div className="word-ideas" role="group" aria-label="Word of the year ideas">
+          <span>Stuck for a word? Try</span>
+          {ideas.map((w) => (
+            <button
+              key={w}
+              type="button"
+              className="word-chip"
+              aria-pressed={card.wordOfYear === w}
+              onClick={() => setCard((c) => ({ ...c, wordOfYear: c.wordOfYear === w ? '' : w }))}
+            >
+              {w}
+            </button>
+          ))}
+          <button type="button" className="btn btn-sm btn-quiet" onClick={() => setRound((r) => r + 1)}>
+            <Icon name="shuffle" size={18} /> More ideas
+          </button>
+        </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="fieldset-rule">
         <legend>{t.name} stats</legend>
         {t.id === 'custom' ? (
           <div className="pairs">
@@ -133,7 +172,7 @@ function DetailsStep({ card, setCard, photo, setPhoto, crop, setCrop }) {
             )}
           </div>
         )}
-        <p className="small muted">Numbers count up in the preview. Leave a field empty to hide it. Long text shrinks to fit.</p>
+        <p className="hint">Leave a field empty to hide it on the card. Long text shrinks to fit.</p>
         <div className="actions">
           <button type="button" className="btn btn-sm btn-quiet" onClick={restore}>
             Restore example values
@@ -141,6 +180,16 @@ function DetailsStep({ card, setCard, photo, setPhoto, crop, setCrop }) {
           <button type="button" className="btn btn-sm btn-quiet" onClick={clearAll}>
             Clear all values
           </button>
+        </div>
+        <div className="undo-bar" role="status">
+          {undo && (
+            <>
+              <p>{undo.message}</p>
+              <button type="button" className="btn btn-sm" onClick={undoLast}>
+                <Icon name="undo" size={18} /> Undo
+              </button>
+            </>
+          )}
         </div>
       </fieldset>
 
@@ -153,20 +202,26 @@ function StyleStep({ card, setCard }) {
   return (
     <div>
       <fieldset className="tiles tiles-themes">
-        <legend>Pick a theme</legend>
+        <legend>Pick a look</legend>
         {THEMES.map((th) => (
           <label key={th.id} className={`tile ${card.theme === th.id ? 'is-selected' : ''}`}>
             <input type="radio" name="theme" value={th.id} checked={card.theme === th.id} onChange={() => setCard((c) => ({ ...c, theme: th.id }))} />
+            <span className="tile-check" aria-hidden="true">
+              <Icon name="check" size={16} />
+            </span>
             <span className="swatch" style={{ background: th.swatch }} aria-hidden="true" />
             <span className="tile-name">{th.name}</span>
           </label>
         ))}
       </fieldset>
-      <fieldset className="tiles tiles-formats">
+      <fieldset className="tiles tiles-formats fieldset-rule">
         <legend>Size</legend>
         {FORMATS.map((f) => (
           <label key={f.id} className={`tile ${card.format === f.id ? 'is-selected' : ''}`}>
             <input type="radio" name="format" value={f.id} checked={card.format === f.id} onChange={() => setCard((c) => ({ ...c, format: f.id }))} />
+            <span className="tile-check" aria-hidden="true">
+              <Icon name="check" size={16} />
+            </span>
             <span className={`format-shape format-${f.id}`} aria-hidden="true" />
             <span className="tile-name">{f.name}</span>
             <span className="tile-hint">{f.hint}</span>
@@ -216,31 +271,37 @@ function ShareStep({ card, photo, crop }) {
   }, [key, shareSupported]);
 
   const getBlob = async () => (ready.current.key === key && ready.current.blob ? ready.current.blob : renderPng(card, { photo, crop }));
+  const copySupported = useMemo(() => canCopyImage(), []);
 
-  const run = async (fn) => {
+  const run = async (working, fn) => {
     setBusy(true);
-    setStatus('Working…');
+    setStatus(working);
     try {
       setStatus(await fn());
     } catch (e) {
-      setStatus(e?.message || 'Something went wrong.');
+      setStatus(e?.message || 'The image could not be made. Try again, or try a different size.');
     } finally {
       setBusy(false);
     }
   };
 
   const onDownload = () =>
-    run(async () => {
+    run('Drawing your card…', async () => {
       downloadBlob(await getBlob(), cardFileName(card));
       return `Downloaded ${cardFileName(card)}.`;
     });
   const onShare = () =>
-    run(async () => {
+    run('Drawing your card…', async () => {
       const result = await shareOrDownload(await getBlob(), cardFileName(card));
       return result === 'shared' ? 'Shared!' : result === 'cancelled' ? 'Share cancelled.' : 'Sharing is not available here, so the image was downloaded.';
     });
+  const onCopy = () =>
+    run('Copying your card…', async () => {
+      await copyImage(getBlob());
+      return 'Card copied. Paste it into a message or document.';
+    });
   const onZip = () =>
-    run(async () => {
+    run('Drawing all three sizes…', async () => {
       const name = `yearglow-${card.year}-${card.template}-all-sizes.zip`;
       downloadBlob(await renderAllZip(card, { photo, crop }), name);
       return `Downloaded ${name} (story, square and landscape).`;
@@ -258,54 +319,61 @@ function ShareStep({ card, photo, crop }) {
 
   const f = getFormat(card.format);
   return (
-    <div className="share-step">
+    <div className="share-step" aria-busy={busy}>
       <h2 className="step-title">Your card is ready</h2>
-      <div className="actions">
-        <button type="button" className="btn btn-primary" onClick={onDownload} disabled={busy}>
-          Download PNG <span className="small">({f.width}×{f.height})</span>
-        </button>
+      <div className="actions export-actions">
         {shareSupported && (
           <button type="button" className="btn btn-primary" onClick={onShare} disabled={busy}>
-            Share…
+            <Icon name="share" size={20} /> Share…
+          </button>
+        )}
+        <button type="button" className={shareSupported ? 'btn' : 'btn btn-primary'} onClick={onDownload} disabled={busy}>
+          <Icon name="download" size={20} /> Download PNG <span className="small">({f.width}×{f.height})</span>
+        </button>
+        {copySupported && (
+          <button type="button" className="btn" onClick={onCopy} disabled={busy}>
+            <Icon name="copy" size={20} /> Copy image
           </button>
         )}
         <button type="button" className="btn" onClick={onZip} disabled={busy}>
-          Download all sizes (ZIP)
+          <Icon name="box" size={20} /> All sizes (ZIP)
         </button>
       </div>
       <p className="status" role="status" aria-live="polite">
         {status}
       </p>
 
-      <div className="panel">
-        <h3>Reopen and edit later</h3>
-        <p className="small">
-          Save an edit link that stores this card's text and numbers in the link itself (after the #, which isn't sent to any server).
-          <strong> Anyone with the link can see those stats.</strong> Your photo is never included.
-        </p>
-        <button type="button" className="btn btn-sm" onClick={onCopyLink}>
-          Copy edit link
-        </button>
-        {link && (
-          <label className="field">
-            <span className="visually-hidden">Edit link</span>
-            <input type="text" readOnly value={link} onFocus={(e) => e.target.select()} />
-          </label>
-        )}
-      </div>
+      <div className="share-keepsakes">
+        <div className="ticket">
+          <h3>Reopen and edit later</h3>
+          <p className="small">
+            Save an edit link that stores this card's text and numbers in the link itself (after the #, which isn't sent to any server).
+            <strong> Anyone with the link can see those stats.</strong> Your photo is never included.
+          </p>
+          <button type="button" className="btn btn-sm" onClick={onCopyLink}>
+            <Icon name="link" size={18} /> Copy edit link
+          </button>
+          {link && (
+            <label className="field">
+              <span className="visually-hidden">Edit link</span>
+              <input type="text" readOnly value={link} onFocus={(e) => e.target.select()} />
+            </label>
+          )}
+        </div>
 
-      <div className="panel">
-        <h3>Tell a friend</h3>
-        <p className="small">Share the Yearglow link: just the site address, with none of your data in it.</p>
-        <ShareSiteButton className="btn btn-sm" />
-      </div>
+        <div className="ticket">
+          <h3>Tell a friend</h3>
+          <p className="small">Share the Yearglow link: just the site address, with none of your data in it.</p>
+          <ShareSiteButton className="btn btn-sm" />
+        </div>
 
-      <div className="panel panel-accent">
-        <h3>Set goals for 2027</h3>
-        <p className="small">Turn this year's numbers into next year's goals and track your progress through the year.</p>
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/goals')}>
-          Set goals for 2027
-        </button>
+        <div className="ticket ticket-accent">
+          <h3>Set goals for 2027</h3>
+          <p className="small">Turn this year's numbers into next year's goals and track your progress through the year.</p>
+          <button type="button" className="btn btn-sm" onClick={() => navigate('/goals')}>
+            Set goals for 2027 <Icon name="arrowRight" size={18} />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -336,10 +404,11 @@ export default function Maker({ card, setCard, photo, setPhoto, crop, setCrop, n
 
   return (
     <div className="maker">
-      <section className="maker-panel" ref={panelRef} aria-labelledby="maker-title">
+      <div className="maker-head">
         <h1 id="maker-title" tabIndex={-1}>
           Make your card
         </h1>
+        <p className="muted">Saved as you go, on this device only.</p>
         {notice && (
           <div className="notice" role="status">
             <p>{notice}</p>
@@ -348,48 +417,58 @@ export default function Maker({ card, setCard, photo, setPhoto, crop, setCrop, n
             </button>
           </div>
         )}
+      </div>
+      <section className="maker-panel" ref={panelRef} aria-labelledby="maker-title">
         <ol className="stepper">
           {STEPS.map((s, i) => (
             <li key={s}>
               <button type="button" className={i === step ? 'is-current' : ''} aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}>
-                <span className="step-num">{i + 1}</span> {s}
+                <span className="step-num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span className="step-label">{s}</span>
+                <span className="step-label-short">{SHORT[i]}</span>
               </button>
             </li>
           ))}
         </ol>
-        <h2 className="step-heading visually-hidden" tabIndex={-1}>
-          Step {step + 1} of {STEPS.length}: {STEPS[step]}
-        </h2>
-        <div className="step-body">
-          {step === 0 && <TemplateStep card={card} setCard={setCard} />}
-          {step === 1 && <DetailsStep card={card} setCard={setCard} photo={photo} setPhoto={setPhoto} crop={crop} setCrop={setCrop} />}
-          {step === 2 && <StyleStep card={card} setCard={setCard} />}
-          {step === 3 && <ShareStep card={card} photo={photo} crop={crop} />}
-        </div>
-        <div className="step-nav">
-          {step > 0 && (
-            <button type="button" className="btn" onClick={() => go(step - 1)}>
-              ← Back
-            </button>
-          )}
-          {step < STEPS.length - 1 && (
-            <button type="button" className="btn btn-primary" onClick={() => go(step + 1)}>
-              Next: {STEPS[step + 1]} →
-            </button>
-          )}
+        <div className="page maker-page">
+          <h2 className="step-heading visually-hidden" tabIndex={-1}>
+            Step {step + 1} of {STEPS.length}: {STEPS[step]}
+          </h2>
+          <div className="step-body" key={step}>
+            {step === 0 && <TemplateStep card={card} setCard={setCard} />}
+            {step === 1 && <DetailsStep card={card} setCard={setCard} photo={photo} setPhoto={setPhoto} crop={crop} setCrop={setCrop} />}
+            {step === 2 && <StyleStep card={card} setCard={setCard} />}
+            {step === 3 && <ShareStep card={card} photo={photo} crop={crop} />}
+          </div>
+          <div className="step-nav">
+            {step > 0 && (
+              <button type="button" className="btn" onClick={() => go(step - 1)}>
+                <Icon name="arrowLeft" size={20} /> Back
+              </button>
+            )}
+            {step < STEPS.length - 1 && (
+              <button type="button" className="btn btn-primary" onClick={() => go(step + 1)}>
+                Next: <span className="step-label">{STEPS[step + 1]}</span>
+                <span className="step-label-short">{SHORT[step + 1]}</span> <Icon name="arrowRight" size={20} />
+              </button>
+            )}
+          </div>
         </div>
       </section>
 
       <section className="maker-preview" aria-label="Live preview">
-        <div className={`preview-frame preview-${f.id}`}>
+        <div className={`polaroid corners preview-frame preview-${f.id}${step === STEPS.length - 1 ? ' is-done' : ''}`}>
+          <span className="tape tape-mustard" aria-hidden="true" />
           <CardCanvas card={card} photo={photo} crop={crop} scale={PREVIEW_SCALE[f.id]} animateKey={animKey} />
         </div>
         <div className="preview-bar">
-          <span className="small muted">
+          <span className="caption">
             {f.name} · {f.width}×{f.height}
           </span>
-          <button type="button" className="btn btn-sm btn-quiet" onClick={() => setAnimKey((k) => k + 1)}>
-            Replay count-up
+          <button type="button" className="btn btn-sm btn-ground" onClick={() => setAnimKey((k) => k + 1)}>
+            <Icon name="replay" size={18} /> Replay count-up
           </button>
         </div>
       </section>
